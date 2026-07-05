@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RV Park Finder — Campgrounds Across the USA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#eeede9;
+  --text:#1a1a18;--text2:#5a5a56;--text3:#9a9a94;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.2);
+  --teal:#1D9E75;--teal-light:#E1F5EE;--teal-dark:#085041;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--bg2:#262624;--bg3:#2e2e2b;
+  --text:#f0efe9;--text2:#a0a09a;--text3:#606059;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+  --teal-light:#0a2e20;--teal-dark:#9FE1CB;
+}}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;}
+.container{max-width:1100px;margin:0 auto;padding:1.5rem;}
+.hero{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:1.5rem;margin-bottom:1.25rem;}
+.hero-top{display:flex;align-items:center;gap:12px;margin-bottom:1rem;}
+.hero-icon{width:44px;height:44px;border-radius:var(--radius);background:var(--teal-light);display:flex;align-items:center;justify-content:center;}
+.hero-icon i{font-size:22px;color:var(--teal);}
+h1{font-size:22px;font-weight:600;color:var(--text);}
+.hero p{font-size:13px;color:var(--text2);margin-top:2px;}
+.search-row{display:flex;gap:8px;flex-wrap:wrap;}
+input,select,button{font-family:inherit;font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);padding:0 12px;height:36px;outline:none;cursor:pointer;}
+input{cursor:text;flex:1;min-width:160px;}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,158,117,0.12);}
+button{background:var(--bg2);transition:background .15s,transform .1s;}
+button:hover{background:var(--bg3);}
+button:active{transform:scale(.98);}
+.tab-bar{display:flex;gap:2px;background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:4px;margin-bottom:1.25rem;}
+.tab{flex:1;height:34px;border:none;background:transparent;border-radius:var(--radius);font-size:13px;color:var(--text2);display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;}
+.tab.active{background:var(--teal-light);color:var(--teal);font-weight:500;}
+.tab:hover:not(.active){background:var(--bg2);}
+.badge{background:var(--bg3);color:var(--text2);border-radius:99px;padding:1px 6px;font-size:10px;}
+.tab.active .badge{background:var(--teal);color:white;}
+.panel{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:1.25rem;}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:1rem;}
+.filter-label{font-size:12px;color:var(--text2);}
+.pill{height:28px;padding:0 12px;border-radius:99px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s;}
+.pill.active{background:var(--teal-light);border-color:var(--teal);color:var(--teal-dark);font-weight:500;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem;}
+.stat-card{background:var(--bg2);border-radius:var(--radius);padding:10px 14px;}
+.stat-card .sl{font-size:11px;color:var(--text2);margin-bottom:3px;}
+.stat-card .sv{font-size:20px;font-weight:600;color:var(--text);}
+.parks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;}
+.park-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem;cursor:pointer;transition:border-color .15s,transform .1s;}
+.park-card:hover{border-color:var(--teal);transform:translateY(-1px);}
+.park-card.featured{border:2px solid var(--teal);}
+.park-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.park-name{font-size:14px;font-weight:600;color:var(--text);}
+.park-rating{font-size:12px;font-weight:600;color:#3B6D11;display:flex;align-items:center;gap:3px;}
+.park-meta{font-size:11px;color:var(--text2);margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;}
+.type-badge{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600;}
+.b-resort{background:#E6F1FB;color:#0C447C;}
+.b-state{background:#EAF3DE;color:#27500A;}
+.b-private{background:#EEEDFE;color:#3C3489;}
+.b-national{background:#FAEEDA;color:#633806;}
+.b-featured{background:#E1F5EE;color:#085041;font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600;}
+.amenities{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.achip{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--bg3);color:var(--text2);display:flex;align-items:center;gap:3px;}
+.park-footer{display:flex;justify-content:space-between;align-items:center;border-top:0.5px solid var(--border);padding-top:8px;}
+.price{font-size:13px;font-weight:600;color:var(--text);}
+.price span{font-size:11px;font-weight:400;color:var(--text2);}
+.card-actions{display:flex;gap:5px;align-items:center;}
+.icon-btn{width:28px;height:28px;border-radius:var(--radius);border:0.5px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;padding:0;font-size:14px;color:var(--text2);}
+.icon-btn.fav-on{color:#D85A30;border-color:#D85A30;background:#FAECE7;}
+.icon-btn.cmp-on{color:var(--teal);border-color:var(--teal);background:var(--teal-light);}
+.detail-btn{font-size:12px;color:var(--teal);background:none;border:none;height:auto;padding:0;}
+.no-results{text-align:center;padding:3rem;color:var(--text2);font-size:14px;}
+.map-wrap{border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:.75rem;}
+.map-wrap svg{width:100%;display:block;}
+.map-hint{text-align:center;font-size:12px;color:var(--text2);margin-bottom:.5rem;}
+.compare-bar{background:var(--bg2);border-radius:var(--radius);padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.compare-bar>span{font-size:13px;color:var(--text2);}
+.cmp-slot{font-size:12px;padding:4px 10px;background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius);color:var(--text);display:flex;align-items:center;gap:5px;}
+.cmp-slot button{background:none;border:none;height:auto;padding:0;width:auto;font-size:13px;color:var(--text2);}
+.cmp-table-wrap{overflow-x:auto;}
+.cmp-table{width:100%;border-collapse:collapse;font-size:13px;}
+.cmp-table th{text-align:left;padding:8px 12px;background:var(--bg2);font-weight:600;font-size:11px;color:var(--text2);border-bottom:0.5px solid var(--border);}
+.cmp-table td{padding:8px 12px;border-top:0.5px solid var(--border);vertical-align:top;color:var(--text);}
+.cmp-table tr:hover td{background:var(--bg2);}
+.check{color:var(--teal);}
+.cross{color:var(--text3);}
+.fav-empty{text-align:center;padding:3rem;color:var(--text2);font-size:14px;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);max-width:520px;width:100%;max-height:85vh;overflow-y:auto;padding:1.5rem;position:relative;}
+.modal-close{position:absolute;top:1rem;right:1rem;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--bg2);font-size:16px;color:var(--text2);}
+.modal h2{font-size:18px;font-weight:600;margin-bottom:4px;}
+.msec{margin-top:1.1rem;}
+.msec h3{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.ufeature{background:var(--teal-light);border-left:3px solid var(--teal);padding:8px 12px;border-radius:0 var(--radius) var(--radius) 0;font-size:13px;color:var(--teal-dark);margin-bottom:5px;}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.arow{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--text);}
+.arow i{font-size:14px;color:var(--teal);}
+.modal-actions{display:flex;gap:8px;margin-top:1.25rem;}
+.modal-actions button{flex:1;height:36px;border-radius:var(--radius);}
+.btn-primary{background:var(--teal)!important;border-color:var(--teal)!important;color:white!important;}
+.btn-primary:hover{opacity:.9;}
+@media(max-width:600px){.stats-row{grid-template-columns:repeat(2,1fr);}.search-row select{min-width:120px;}.parks-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <div class="hero-top">
+    <div class="hero-icon"><i class="ti ti-map-2"></i></div>
+    <div>
+      <h1>RV Park Finder</h1>
+      <p>Browse, map, compare &amp; save campgrounds across the United States</p>
+    </div>
+  </div>
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="Search name, state, feature…" oninput="renderAll()" />
+    <select id="regionFilter" onchange="renderAll()">
+      <option value="">All regions</option>
+      <option value="Southwest">Southwest</option>
+      <option value="Southeast">Southeast</option>
+      <option value="Pacific">Pacific</option>
+      <option value="Rocky Mountain">Rocky Mountain</option>
+      <option value="Midwest">Midwest</option>
+      <option value="Northeast">Northeast</option>
+    </select>
+    <select id="sortBy" onchange="renderAll()">
+      <option value="rating">Top rated</option>
+      <option value="price">Price: low–high</option>
+      <option value="name">Name A–Z</option>
+    </select>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab('browse',this)"><i class="ti ti-layout-grid"></i> Browse</button>
+  <button class="tab" onclick="switchTab('map',this)"><i class="ti ti-map-pin"></i> Map</button>
+  <button class="tab" onclick="switchTab('compare',this)"><i class="ti ti-adjustments-horizontal"></i> Compare <span class="badge" id="cmpCount">0</span></button>
+  <button class="tab" onclick="switchTab('favorites',this)"><i class="ti ti-heart"></i> Favorites <span class="badge" id="favCount">0</span></button>
+</div>
+
+<div class="panel" id="tab-browse">
+  <div class="filters">
+    <span class="filter-label"><i class="ti ti-filter" style="font-size:12px;"></i> Amenities:</span>
+    <button class="pill" onclick="toggleA('Full hookups')" id="f-Full hookups">Full hookups</button>
+    <button class="pill" onclick="toggleA('Pool')" id="f-Pool">Pool</button>
+    <button class="pill" onclick="toggleA('Wi-Fi')" id="f-Wi-Fi">Wi-Fi</button>
+    <button class="pill" onclick="toggleA('Pet friendly')" id="f-Pet friendly">Pet friendly</button>
+    <button class="pill" onclick="toggleA('Laundry')" id="f-Laundry">Laundry</button>
+    <button class="pill" onclick="toggleA('Waterfront')" id="f-Waterfront">Waterfront</button>
+    <button class="pill" onclick="toggleA('Hiking')" id="f-Hiking">Hiking</button>
+    <button class="pill" onclick="toggleA('Hot tub')" id="f-Hot tub">Hot tub</button>
+  </div>
+  <div class="stats-row" id="statsRow"></div>
+  <div class="parks-grid" id="parksGrid"></div>
+  <div class="no-results" id="noResults" style="display:none;">No parks match your filters. Try adjusting your search.</div>
+</div>
+
+<div class="panel" id="tab-map" style="display:none;">
+  <div class="map-wrap">
+    <svg viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" style="background:#E1F5EE;">
+      <path d="M80,100 L160,75 L260,68 L370,62 L470,64 L570,62 L680,70 L780,85 L820,105 L835,155 L828,205 L810,255 L795,305 L775,350 L740,390 L690,420 L630,438 L560,448 L480,455 L390,458 L310,450 L250,435 L195,415 L155,390 L120,355 L90,315 L68,270 L55,220 L52,165 Z" fill="#9FE1CB" stroke="#1D9E75" stroke-width="1.5"/>
+      <path d="M80,100 L160,75 L175,130 L145,175 L100,195 L72,160 Z" fill="#5DCAA5" stroke="#1D9E75" stroke-width="1"/>
+      <path d="M560,448 L590,468 L620,480 L660,473 L690,455 L690,420 L630,438 Z" fill="#9FE1CB" stroke="#1D9E75" stroke-width="1"/>
+      <text x="100" y="140" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">ME</text>
+      <text x="760" y="115" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">WA</text>
+      <text x="95" y="290" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">CA</text>
+      <text x="370" y="130" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">MT</text>
+      <text x="490" y="240" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">CO</text>
+      <text x="255" y="335" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">AZ</text>
+      <text x="415" y="350" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">TX</text>
+      <text x="625" y="310" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">TN</text>
+      <text x="680" y="370" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">FL</text>
+      <text x="630" y="235" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">MI</text>
+      <text x="735" y="185" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">NY</text>
+      <text x="745" y="255" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">SC</text>
+      <text x="540" y="185" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">MN</text>
+      <text x="365" y="210" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">WY</text>
+      <text x="695" y="285" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">AL</text>
+      <text x="725" y="295" font-size="11" fill="#085041" font-family="sans-serif" opacity="0.7">NC</text>
+      <g id="mapDots"></g>
+      <g id="mapTooltip" style="display:none;pointer-events:none;">
+        <rect id="ttBg" rx="6" fill="white" stroke="#1D9E75" stroke-width="1"/>
+        <text id="ttName" font-size="13" font-weight="600" font-family="sans-serif" fill="#085041"></text>
+        <text id="ttMeta" font-size="11" font-family="sans-serif" fill="#3B6D11"></text>
+      </g>
+    </svg>
+  </div>
+  <p class="map-hint">Hover dots to preview · Click to open details</p>
+</div>
+
+<div class="panel" id="tab-compare" style="display:none;">
+  <div class="compare-bar">
+    <span><i class="ti ti-adjustments-horizontal" style="font-size:14px;"></i> Comparing:</span>
+    <div id="cmpSlots" style="display:flex;gap:6px;flex-wrap:wrap;flex:1;"></div>
+    <button onclick="clearCompare()">Clear all</button>
+  </div>
+  <div id="cmpTable"></div>
+</div>
+
+<div class="panel" id="tab-favorites" style="display:none;">
+  <div id="favGrid" class="parks-grid"></div>
+  <div id="favEmpty" class="fav-empty" style="display:none;"><i class="ti ti-heart" style="font-size:28px;display:block;margin-bottom:8px;"></i>No favorites yet — click the heart on any park card.</div>
+</div>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')"><i class="ti ti-x"></i></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const parks=[
+  {id:1,name:"Zion River Resort",state:"Utah",region:"Southwest",type:"Resort",rating:4.9,price:85,featured:true,mx:268,my:278,phone:"(435) 772-3303",bookingUrl:"https://www.campspot.com",amenities:["Full hookups","Pool","Wi-Fi","Pet friendly","Hot tub","Laundry","Cable TV","Concierge"],description:"Nestled along the Virgin River with stunning red-rock canyon views. Premium pull-through sites with 50-amp service.",unique:["Private river beach access with kayak rentals","Nightly campfire ranger talks","Guided Zion shuttle service","Spa & wellness center on-site"],coords:"Springdale, UT"},
+  {id:2,name:"Myrtle Beach Travel Park",state:"South Carolina",region:"Southeast",type:"Resort",rating:4.7,price:72,featured:true,mx:740,my:305,phone:"(843) 449-3714",bookingUrl:"https://www.campspot.com",amenities:["Full hookups","Pool","Wi-Fi","Pet friendly","Waterfront","Laundry","Playground","Mini golf"],description:"Ocean-front resort just steps from the Grand Strand. Heated pools, lazy river, and direct beach access.",unique:["Direct boardwalk beach access","Lazy river & water park on-site","Weekly live entertainment","Golf cart rentals available"],coords:"Myrtle Beach, SC"},
+  {id:3,name:"Glacier Pines RV Park",state:"Montana",region:"Rocky Mountain",type:"Private",rating:4.8,price:55,featured:false,mx:370,my:120,phone:"(406) 862-7806",bookingUrl:"https://www.hipcamp.com",amenities:["Full hookups","Wi-Fi","Pet friendly","Hiking","Laundry","Fire pits"],description:"Gateway to Glacier National Park. Tall pines, mountain views, and crystal clear skies.",unique:["Dark sky certified — exceptional stargazing","Complimentary bear canister loans","On-site naturalist guide bookings","Proximity to Going-to-the-Sun Road"],coords:"Whitefish, MT"},
+  {id:4,name:"Florida Keys RV Resort",state:"Florida",region:"Southeast",type:"Resort",rating:4.6,price:110,featured:true,mx:695,my:438,phone:"(305) 743-6246",bookingUrl:"https://www.campspot.com",amenities:["Full hookups","Pool","Wi-Fi","Pet friendly","Waterfront","Hot tub","Marina","Laundry"],description:"The ultimate Keys escape with deep-water marina slips and panoramic Gulf views from every site.",unique:["Private marina with boat slips","Snorkeling & dive trip charters","Sunset tiki bar & restaurant","Floating docks for kayak launch"],coords:"Marathon, FL"},
+  {id:5,name:"Redwood Empire RV Park",state:"California",region:"Pacific",type:"Private",rating:4.5,price:65,featured:false,mx:100,my:228,phone:"(707) 725-3359",bookingUrl:"https://www.hipcamp.com",amenities:["Full hookups","Wi-Fi","Pet friendly","Hiking","Laundry","Fire pits","EV charging"],description:"Sleep beneath ancient giants. Sites tucked among 1,000-year-old redwoods just off the Avenue of the Giants.",unique:["Sites beneath old-growth redwoods","Forest walking trails from your door","Weekend farmers market on-site","Electric vehicle charging stations"],coords:"Fortuna, CA"},
+  {id:6,name:"Smoky Mountain Meadows",state:"Tennessee",region:"Southeast",type:"Private",rating:4.7,price:58,featured:false,mx:652,my:298,phone:"(865) 448-6320",bookingUrl:"https://www.campspot.com",amenities:["Full hookups","Pool","Wi-Fi","Pet friendly","Laundry","Playground","Hiking","Fire pits"],description:"Family-owned park at the foot of the Smokies. Peaceful meadows, mountain mist mornings, and friendly hosts.",unique:["Apple orchard pick-your-own in fall","Moonshine tasting shuttle to Gatlinburg","Creek-side glamping add-ons","Mountain biking trail access"],coords:"Townsend, TN"},
+  {id:7,name:"Great Lakes Dunes Camp",state:"Michigan",region:"Midwest",type:"State",rating:4.4,price:38,featured:false,mx:632,my:210,phone:"(231) 843-2423",bookingUrl:"https://www.recreation.gov",amenities:["Full hookups","Wi-Fi","Pet friendly","Waterfront","Hiking","Laundry","Playground"],description:"State-managed park on the shores of Lake Michigan with towering sand dunes and pristine swimming beaches.",unique:["Miles of dune hiking accessible on foot","Freshwater swimming beach","National Lakeshore access included","Junior Ranger programs for kids"],coords:"Ludington, MI"},
+  {id:8,name:"Sedona View RV Resort",state:"Arizona",region:"Southwest",type:"Resort",rating:4.9,price:95,featured:true,mx:273,my:328,phone:"(928) 282-6640",bookingUrl:"https://www.campspot.com",amenities:["Full hookups","Pool","Wi-Fi","Hot tub","Laundry","Cable TV","Concierge","Pet friendly"],description:"Perched above the red rocks with unobstructed 360 degree views. Luxury amenities meet raw desert beauty.",unique:["Vortex meditation & yoga sessions","Pink jeep tour pick-up at your site","Helicopter sightseeing booking service","Heated infinity-edge pool with rock views"],coords:"Sedona, AZ"},
+  {id:9,name:"Acadia Pines Campground",state:"Maine",region:"Northeast",type:"Private",rating:4.6,price:62,featured:false,mx:808,my:112,phone:"(207) 288-5899",bookingUrl:"https://www.hipcamp.com",amenities:["Full hookups","Wi-Fi","Pet friendly","Hiking","Laundry","Fire pits"],description:"Just minutes from Acadia National Park. Pine-shaded sites with cool coastal air and lobster shacks nearby.",unique:["Park-and-ride shuttle to Acadia summit","Fresh lobster delivery to your site","Sea kayak guided tours","Whale-watching charter reservations"],coords:"Bar Harbor, ME"},
+  {id:10,name:"Texas Hill Country Resort",state:"Texas",region:"Southwest",type:"Resort",rating:4.5,price:68,featured:false,mx:430,my:372,phone:"(830) 625-9350",bookingUrl:"https://www.campspot.com",amenities:["Full hookups","Pool","Wi-Fi","Pet friendly","Waterfront","Laundry","Playground","Hot tub"],description:"On the banks of the Guadalupe River with massive live oaks shading premium river-view sites.",unique:["Private Guadalupe River tubing launch","Texas BBQ cook-off events monthly","On-site deer & wildlife feeding station","Cabins & glamping tents for guests"],coords:"New Braunfels, TX"},
+  {id:11,name:"Olympic Peninsula Wilderness",state:"Washington",region:"Pacific",type:"National",rating:4.8,price:45,featured:false,mx:125,my:118,phone:"(360) 374-5522",bookingUrl:"https://www.recreation.gov",amenities:["Full hookups","Wi-Fi","Pet friendly","Hiking","Fire pits","Waterfront"],description:"Immersive rainforest camping within Olympic National Park. Surrounded by moss-draped Sitka spruce.",unique:["Temperate rainforest biome access","Tide-pool guided walks at low tide","Elk viewing platforms","Old-growth forest loop trail"],coords:"Forks, WA"},
+  {id:12,name:"Napa Valley Wine Country RV",state:"California",region:"Pacific",type:"Resort",rating:4.7,price:120,featured:true,mx:112,my:258,phone:"(707) 255-4444",bookingUrl:"https://www.campspot.com",amenities:["Full hookups","Pool","Wi-Fi","Hot tub","Laundry","Concierge","Cable TV","Pet friendly"],description:"The only RV resort in the heart of Napa Valley, surrounded by working vineyards and world-class wineries.",unique:["Complimentary wine tasting daily","Winery shuttle to 12 Napa estates","Vineyard view sites with patio furniture","Sommelier-led pairing dinners on weekends"],coords:"Napa, CA"},
+  {id:13,name:"Colorado Rocky Mountain KOA",state:"Colorado",region:"Rocky Mountain",type:"Private",rating:4.6,price:72,featured:false,mx:455,my:258,phone:"(719) 395-8318",bookingUrl:"https://www.koa.com",amenities:["Full hookups","Pool","Wi-Fi","Pet friendly","Hiking","Playground","Fire pits","Laundry"],description:"High-altitude camping with jaw-dropping Rockies views. Premium cabins and pull-throughs available year-round.",unique:["Hot air balloon launch site on property","Guided whitewater rafting trips booked on-site","Rocky Mountain elk sightings from sites","On-site paddleboard lake rentals"],coords:"Buena Vista, CO"},
+  {id:14,name:"Outer Banks Beach Camp",state:"North Carolina",region:"Southeast",type:"Private",rating:4.5,price:79,featured:false,mx:752,my:270,phone:"(252) 453-2371",bookingUrl:"https://www.hipcamp.com",amenities:["Full hookups","Wi-Fi","Pet friendly","Waterfront","Laundry","Fire pits","Playground"],description:"Barrier island camping steps from the Atlantic. Wild horses roam nearby and sunsets over Pamlico Sound are legendary.",unique:["Wild Mustang viewing excursions","Permit-free surf fishing from shore","Sunset kayak tours of Pamlico Sound","Wright Brothers Monument proximity tours"],coords:"Corolla, NC"},
+  {id:15,name:"Lake Powell Wahweap RV",state:"Arizona",region:"Southwest",type:"National",rating:4.7,price:60,featured:false,mx:305,my:305,phone:"(928) 645-2433",bookingUrl:"https://www.recreation.gov",amenities:["Full hookups","Wi-Fi","Pet friendly","Waterfront","Hiking","Laundry","Marina"],description:"Camp at the edge of one of the most dramatic desert lakes in the world. Endless canyons, turquoise water, and starry skies.",unique:["Houseboat and jet ski rentals at marina","Slot canyon guided boat tours","Wahweap Marina sunset dinner cruises","Antelope Canyon day-trip access"],coords:"Page, AZ"},
+  {id:16,name:"Adirondack Lakeshore Camp",state:"New York",region:"Northeast",type:"State",rating:4.5,price:42,featured:false,mx:756,my:168,phone:"(315) 357-4401",bookingUrl:"https://www.recreation.gov",amenities:["Full hookups","Wi-Fi","Pet friendly","Waterfront","Hiking","Fire pits","Laundry","Playground"],description:"Classic Adirondack camping on a pristine private lake. Loons calling at dusk and crystal-clear swimming water.",unique:["Private canoe and kayak beach launch","Loon watching guided paddles at sunrise","Summit hike to fire tower with 360 degree views","Annual Adirondack Iron Man event access"],coords:"Inlet, NY"},
+  {id:17,name:"Big Sur Coastal RV Resort",state:"California",region:"Pacific",type:"Private",rating:4.8,price:105,featured:true,mx:120,my:295,phone:"(831) 667-2422",bookingUrl:"https://www.campspot.com",amenities:["Full hookups","Wi-Fi","Pet friendly","Waterfront","Hiking","Hot tub","Laundry","Fire pits"],description:"Perched on dramatic Pacific cliffs with crashing waves below. One of the most scenic RV parks in America.",unique:["Cliff-side sunset fire pit terraces","Guided California Condor birdwatching","McWay Falls trailhead at your doorstep","In-site organic breakfast basket delivery"],coords:"Big Sur, CA"},
+  {id:18,name:"Boundary Waters Gateway Camp",state:"Minnesota",region:"Midwest",type:"Private",rating:4.6,price:48,featured:false,mx:558,my:168,phone:"(218) 365-3226",bookingUrl:"https://www.hipcamp.com",amenities:["Full hookups","Wi-Fi","Pet friendly","Waterfront","Hiking","Fire pits","Laundry","Playground"],description:"The last stop before paddling into the Boundary Waters Canoe Area. A wild, pristine wilderness experience.",unique:["BWCA permit assistance and outfitting","Canoe trip planning and gear rentals","Moose and wolf howl night walks","Aurora borealis viewing decks"],coords:"Ely, MN"},
+  {id:19,name:"Yellowstone Caldera RV Camp",state:"Wyoming",region:"Rocky Mountain",type:"National",rating:4.9,price:65,featured:true,mx:378,my:188,phone:"(307) 344-7381",bookingUrl:"https://www.recreation.gov",amenities:["Full hookups","Wi-Fi","Pet friendly","Hiking","Fire pits","Laundry"],description:"Camp inside the world's first national park. Wake up to bison herds, geysers, and geothermal pools outside your window.",unique:["Old Faithful within 10-minute drive","Ranger-led wolf tracking at dawn","In-park bison and bear sighting tours","Geothermal pool photography workshops"],coords:"West Yellowstone, WY"},
+  {id:20,name:"Gulf Shores White Sands RV",state:"Alabama",region:"Southeast",type:"Resort",rating:4.6,price:88,featured:false,mx:620,my:362,phone:"(251) 968-4876",bookingUrl:"https://www.campspot.com",amenities:["Full hookups","Pool","Wi-Fi","Pet friendly","Waterfront","Hot tub","Laundry","Playground"],description:"Sugar-white sand beaches and emerald Gulf waters. A family resort with direct beach access and top-tier amenities.",unique:["Private Gulf-front beach boardwalk","Dolphin watching boat charters","Sunset catamaran cruises available","Beachside tiki bar with live music"],coords:"Gulf Shores, AL"},
+];
+
+const aIcons={"Full hookups":"ti-plug","Pool":"ti-swimming","Wi-Fi":"ti-wifi","Pet friendly":"ti-paw","Waterfront":"ti-waves","Laundry":"ti-wash","Hot tub":"ti-sparkles","Hiking":"ti-mountain","Playground":"ti-rocket","Fire pits":"ti-flame","Cable TV":"ti-device-tv","Concierge":"ti-bell","Mini golf":"ti-golf","Marina":"ti-anchor","EV charging":"ti-charging-pile"};
+const tClass={Resort:"b-resort",State:"b-state",Private:"b-private",National:"b-national"};
+let activeA=new Set(),favorites=new Set(),compare=new Set(),currentTab="browse";
+
+function switchTab(t,el){
+  currentTab=t;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  ["browse","map","compare","favorites"].forEach(id=>{document.getElementById("tab-"+id).style.display=id===t?"block":"none";});
+  if(t==="map")renderMap();
+  if(t==="compare")renderCompare();
+  if(t==="favorites")renderFavorites();
+}
+function toggleA(a){activeA.has(a)?activeA.delete(a):activeA.add(a);document.getElementById("f-"+a).classList.toggle("active");renderAll();}
+function getFiltered(){
+  const q=document.getElementById("searchInput").value.toLowerCase();
+  const reg=document.getElementById("regionFilter").value;
+  return parks.filter(p=>{
+    if(reg&&p.region!==reg)return false;
+    if(activeA.size>0&&![...activeA].every(a=>p.amenities.includes(a)))return false;
+    if(q&&!p.name.toLowerCase().includes(q)&&!p.state.toLowerCase().includes(q)&&!p.amenities.join(" ").toLowerCase().includes(q)&&!p.unique.join(" ").toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+function getSorted(list){const by=document.getElementById("sortBy").value;return[...list].sort((a,b)=>by==="price"?a.price-b.price:by==="name"?a.name.localeCompare(b.name):b.rating-a.rating);}
+function cardHTML(p){
+  return`<div class="park-card${p.featured?" featured":""}" onclick="openModal(${p.id})">
+    <div class="park-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;">
+          <span class="type-badge ${tClass[p.type]}">${p.type}</span>
+          ${p.featured?'<span class="b-featured">Featured</span>':""}
+        </div>
+        <div class="park-name">${p.name}</div>
+      </div>
+      <div class="park-rating"><i class="ti ti-star" style="color:#BA7517;font-size:12px;"></i>${p.rating}</div>
+    </div>
+    <div class="park-meta"><span><i class="ti ti-map-pin" style="font-size:11px;"></i> ${p.coords}</span><span><i class="ti ti-trees" style="font-size:11px;"></i> ${p.region}</span></div>
+    <div class="amenities">${p.amenities.slice(0,5).map(a=>`<span class="achip"><i class="ti ${aIcons[a]||"ti-circle-check"}"></i>${a}</span>`).join("")}${p.amenities.length>5?`<span class="achip">+${p.amenities.length-5}</span>`:""}</div>
+    <div class="park-footer">
+      <div class="price">$${p.price} <span>/ night</span></div>
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="icon-btn${favorites.has(p.id)?" fav-on":""}" onclick="toggleFav(${p.id})" title="Favorite"><i class="ti ti-heart"></i></button>
+        <button class="icon-btn${compare.has(p.id)?" cmp-on":""}" onclick="toggleCmp(${p.id})" title="Compare"><i class="ti ti-adjustments-horizontal"></i></button>
+        <button class="detail-btn" onclick="openModal(${p.id})">Details →</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderAll(){
+  const list=getSorted(getFiltered());
+  const avg=list.length?(list.reduce((s,p)=>s+p.rating,0)/list.length).toFixed(1):"—";
+  const avgP=list.length?Math.round(list.reduce((s,p)=>s+p.price,0)/list.length):"—";
+  document.getElementById("statsRow").innerHTML=`
+    <div class="stat-card"><div class="sl">Parks shown</div><div class="sv">${list.length}</div></div>
+    <div class="stat-card"><div class="sl">Avg. rating</div><div class="sv">${avg} <span style="font-size:14px;color:#3B6D11;">★</span></div></div>
+    <div class="stat-card"><div class="sl">Avg. rate/night</div><div class="sv">$${avgP}</div></div>
+    <div class="stat-card"><div class="sl">Featured</div><div class="sv">${list.filter(p=>p.featured).length}</div></div>`;
+  const nr=document.getElementById("noResults");
+  const grid=document.getElementById("parksGrid");
+  if(!list.length){grid.innerHTML="";nr.style.display="block";return;}
+  nr.style.display="none";
+  grid.innerHTML=list.map(cardHTML).join("");
+}
+function renderMap(){
+  document.getElementById("mapDots").innerHTML=parks.map(p=>`
+    <circle cx="${p.mx}" cy="${p.my}" r="${p.featured?10:7}"
+      fill="${p.featured?"#1D9E75":"#5DCAA5"}" stroke="white" stroke-width="2"
+      style="cursor:pointer;transition:r .15s;"
+      onmouseenter="showTT(${p.id},${p.mx},${p.my})" onmouseleave="hideTT()"
+      onclick="openModal(${p.id})"/>`).join("");
+}
+function showTT(id,x,y){
+  const p=parks.find(pk=>pk.id===id);
+  const tt=document.getElementById("mapTooltip");
+  const nm=document.getElementById("ttName");
+  const mt=document.getElementById("ttMeta");
+  const bg=document.getElementById("ttBg");
+  nm.textContent=p.name;
+  mt.textContent=`${p.coords} · ★${p.rating} · $${p.price}/nt`;
+  const w=Math.max(p.name.length,mt.textContent.length)*7+20;
+  const tx=Math.min(x+14,900-w-8);
+  const ty=y-60;
+  bg.setAttribute("x",tx);bg.setAttribute("y",ty);bg.setAttribute("width",w);bg.setAttribute("height",46);
+  nm.setAttribute("x",tx+10);nm.setAttribute("y",ty+18);
+  mt.setAttribute("x",tx+10);mt.setAttribute("y",ty+36);
+  tt.style.display="block";
+}
+function hideTT(){document.getElementById("mapTooltip").style.display="none";}
+function toggleFav(id){favorites.has(id)?favorites.delete(id):favorites.add(id);document.getElementById("favCount").textContent=favorites.size;renderAll();if(currentTab==="favorites")renderFavorites();}
+function toggleCmp(id){
+  if(compare.has(id)){compare.delete(id);}
+  else{if(compare.size>=4){alert("You can compare up to 4 parks.");return;}compare.add(id);}
+  document.getElementById("cmpCount").textContent=compare.size;
+  renderAll();if(currentTab==="compare")renderCompare();
+}
+function clearCompare(){compare.clear();document.getElementById("cmpCount").textContent=0;renderAll();renderCompare();}
+function renderCompare(){
+  const list=[...compare].map(id=>parks.find(p=>p.id===id));
+  const slots=document.getElementById("cmpSlots");
+  const tbl=document.getElementById("cmpTable");
+  slots.innerHTML=list.length?list.map(p=>`<div class="cmp-slot">${p.name.split(" ").slice(0,3).join(" ")}<button onclick="toggleCmp(${p.id})"><i class="ti ti-x"></i></button></div>`).join(""):`<span style="font-size:12px;color:var(--text2);">Use the compare button on any park card to add parks here</span>`;
+  if(!list.length){tbl.innerHTML='<p style="text-align:center;padding:2rem;font-size:14px;color:var(--text2);">Select 2–4 parks to compare side by side.</p>';return;}
+  const allA=[...new Set(list.flatMap(p=>p.amenities))].sort();
+  tbl.innerHTML=`<div class="cmp-table-wrap"><table class="cmp-table">
+    <thead><tr><th>Feature</th>${list.map(p=>`<th>${p.name}</th>`).join("")}</tr></thead>
+    <tbody>
+      <tr><td>Type</td>${list.map(p=>`<td><span class="type-badge ${tClass[p.type]}">${p.type}</span></td>`).join("")}</tr>
+      <tr><td>Rating</td>${list.map(p=>`<td>★ ${p.rating}</td>`).join("")}</tr>
+      <tr><td>Price/night</td>${list.map(p=>`<td>$${p.price}</td>`).join("")}</tr>
+      <tr><td>Region</td>${list.map(p=>`<td>${p.region}</td>`).join("")}</tr>
+      <tr><td>Featured</td>${list.map(p=>`<td>${p.featured?'<i class="ti ti-check check"></i>':'<i class="ti ti-minus cross"></i>'}</td>`).join("")}</tr>
+      ${allA.map(a=>`<tr><td>${a}</td>${list.map(p=>`<td>${p.amenities.includes(a)?'<i class="ti ti-check check"></i>':'<i class="ti ti-minus cross"></i>'}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+}
+function renderFavorites(){
+  const list=parks.filter(p=>favorites.has(p.id));
+  const g=document.getElementById("favGrid");
+  const e=document.getElementById("favEmpty");
+  if(!list.length){g.innerHTML="";e.style.display="block";return;}
+  e.style.display="none";g.innerHTML=list.map(cardHTML).join("");
+}
+function openModal(id){
+  const p=parks.find(x=>x.id===id);if(!p)return;
+  document.getElementById("modalBody").innerHTML=`
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;">
+      <span class="type-badge ${tClass[p.type]}">${p.type}</span>
+      ${p.featured?'<span class="b-featured">Featured</span>':""}
+    </div>
+    <h2>${p.name}</h2>
+    <div style="display:flex;align-items:center;gap:14px;margin:6px 0 12px;font-size:13px;color:var(--text2);">
+      <span><i class="ti ti-map-pin"></i> ${p.coords}</span>
+      <span><i class="ti ti-star" style="color:#BA7517;"></i> ${p.rating}</span>
+      <span style="font-weight:600;color:var(--text);">$${p.price}/night</span>
+    </div>
+    <p style="font-size:13px;line-height:1.7;color:var(--text2);">${p.description}</p>
+    <div class="msec"><h3>Unique features</h3>${p.unique.map(u=>`<div class="ufeature"><i class="ti ti-sparkles" style="margin-right:6px;"></i>${u}</div>`).join("")}</div>
+    <div class="msec"><h3>All amenities</h3><div class="agrid">${p.amenities.map(a=>`<div class="arow"><i class="ti ${aIcons[a]||"ti-circle-check"}"></i>${a}</div>`).join("")}</div></div>
+    <div class="modal-actions">
+      <button onclick="toggleFav(${p.id});document.getElementById('modalOverlay').classList.remove('open');">${favorites.has(p.id)?"★ Saved":"☆ Save"}</button>
+      <button onclick="toggleCmp(${p.id});document.getElementById('modalOverlay').classList.remove('open');">${compare.has(p.id)?"✓ In compare":"+ Compare"}</button>
+    </div>`;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+function closeModal(e){if(e.target===document.getElementById("modalOverlay"))document.getElementById("modalOverlay").classList.remove("open");}
+renderAll();
+</script>
+</body>
+</html>
